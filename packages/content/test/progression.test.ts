@@ -185,6 +185,32 @@ describe('progression', () => {
     expect(run.items.map((item) => item.id)).toContain(weaponTwo.id)
   })
 
+  it('keeps unequipped gear and essences between victories', () => {
+    const weapon = createEquipment('weapon', 1, seeded(20))
+    const spareArmor = createEquipment('armor', 1, seeded(21))
+    let run = applyVictory(
+      createRun(),
+      reward('clubber', [weapon, spareArmor]),
+      alwaysDrop,
+    )
+    run = equipItem(run, weapon.id)
+
+    const spareItemIds = run.items.map((item) => item.id)
+    const spareEssenceIds = run.essences.map((essence) => essence.id)
+    expect(spareItemIds).toContain(spareArmor.id)
+    expect(spareEssenceIds).toHaveLength(1)
+
+    run = applyVictory(run, reward('archer', []), neverDrop)
+
+    for (const id of spareItemIds) {
+      expect(run.items.map((item) => item.id)).toContain(id)
+    }
+    for (const id of spareEssenceIds) {
+      expect(run.essences.map((essence) => essence.id)).toContain(id)
+    }
+    expect(run.gear.weapon?.id).toBe(weapon.id)
+  })
+
   it('applies essence and equipment buffs and skills to the player build', () => {
     const weapon = createEquipment('weapon', 1, seeded(6))
     let run = applyVictory(createRun(), reward('archer', [weapon]), alwaysDrop)

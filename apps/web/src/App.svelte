@@ -878,6 +878,12 @@
         (row) => `${row.label} +${run.bonusStats[row.key]}`,
       ).join(' · ')}`,
     )
+    lines.push(
+      `spare gear: ${run.items.map((item) => `${item.name} (${item.slot})`).join(', ') || 'none'}`,
+    )
+    lines.push(
+      `essence reserve: ${run.essences.map((essence) => essence.name).join(', ') || 'none'}`,
+    )
     const fastHitstun =
       combat.rules.fastHitstunThreshold !== undefined
         ? `≤${formatTick(combat.rules.fastHitstunThreshold)} ticks x${combat.rules.fastHitstunFactor ?? 1}`
@@ -1023,6 +1029,9 @@
     {#if run.statPoints > 0}
       <span class="run-points">{run.statPoints} stat pts</span>
     {/if}
+    <span class="run-inventory">
+      {run.items.length} spare gear · {run.essences.length} essence{run.essences.length === 1 ? '' : 's'}
+    </span>
   </div>
 
   {#if debug}
