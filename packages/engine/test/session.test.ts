@@ -126,6 +126,21 @@ describe('session prompts', () => {
     expect(prompt?.actorId).toBe('b')
   })
 
+  it('lets a free actor wait for a reaction window', () => {
+    const state = startSkill(makeCombat(), 'b', 'heavy', 'a')
+    const action = getPrompt(state)
+    expect(action?.kind).toBe('action')
+    expect(action?.actorId).toBe('a')
+
+    const waited = step(state, { kind: 'pass' })
+    const prompt = getPrompt(waited)
+    expect(prompt?.kind).toBe('reaction')
+    if (prompt?.kind === 'reaction') {
+      expect(prompt.actorId).toBe('a')
+      expect(prompt.incoming.skillId).toBe('heavy')
+    }
+  })
+
   it('offers a reaction prompt at the reflex window', () => {
     const state = advanceTo(startSkill(makeCombat(), 'a', 'heavy', 'b'), 8)
     const prompt = getPrompt(state)

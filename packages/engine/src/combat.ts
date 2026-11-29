@@ -156,7 +156,7 @@ export function startSkill(
   let next: CombatState = emit(started, { kind: 'skillUsed', actorId, skillId })
 
   if (target !== null) {
-    const connectAt = tick + skill.startup + skill.delivery
+    const connectAt = tick + durations.startup + durations.delivery
     const reflex = getEffectiveStat(state, target, Stat.Reflex)
     const delay = reactionDelay(reflex, state.rules)
     if (tick + delay > connectAt) {

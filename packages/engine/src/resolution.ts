@@ -335,7 +335,7 @@ function resolveAttack(
   )
   next = applyDamage(next, targetId, damage)
   next = lockUntil(next, targetId, 'hitstunUntil', at + hitstun)
-  if (cleanInterrupt) {
+  if (cleanInterrupt && next.rules.interruptDuringStartup.stagger > 0) {
     next = lockUntil(next, targetId, 'staggeredUntil', at + next.rules.interruptDuringStartup.stagger)
     next = emit(next, { kind: 'staggered', actorId: targetId })
   }

@@ -203,8 +203,8 @@ export function getPrompt(state: CombatState): Prompt | null {
 }
 
 /**
- * Applies an intent for the current prompt. `pass` declines a reaction window and
- * lets time move on; action prompts must be answered with an action.
+ * Applies an intent for the current prompt. `pass` declines a reaction window or
+ * waits on an action prompt, letting time move on.
  */
 export function applyIntent(state: CombatState, intent: Intent): CombatState {
   const prompt = getPrompt(state)
@@ -216,8 +216,8 @@ export function applyIntent(state: CombatState, intent: Intent): CombatState {
     if (prompt.kind === 'commit') {
       return markResponded(state, prompt.incoming.instanceId, prompt.actorId)
     }
-    if (prompt.kind !== 'reaction') {
-      throw new Error('Cannot pass an action prompt')
+    if (prompt.kind !== 'reaction' && prompt.kind !== 'action') {
+      throw new Error('Cannot pass this prompt')
     }
     const transition = nextTransition(state)
     if (transition === null) {

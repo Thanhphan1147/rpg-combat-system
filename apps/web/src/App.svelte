@@ -722,6 +722,15 @@
     }
   }
 
+  function wait(): void {
+    try {
+      combat = step(combat, { kind: 'pass' })
+      autoPlay()
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
   function keepCommitting(): void {
     try {
       combat = step(combat, { kind: 'commit' })
@@ -1302,6 +1311,7 @@
           {#each prompt.options as option (option.skillId)}
             <button onclick={() => act(option.skillId)}>{option.label}</button>
           {/each}
+          <button class="ghost" onclick={wait}>Wait</button>
         </div>
       {:else if prompt.kind === 'commit'}
         <div class="options">
