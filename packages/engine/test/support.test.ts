@@ -168,6 +168,12 @@ describe('support skills', () => {
       ),
     ).toBe(false)
     expect(state.actors.a?.runtime.hitstunUntil).toBeGreaterThan(state.timeline.tick)
+    expect(state.actors.a?.runtime.staggeredUntil).toBeGreaterThan(state.timeline.tick)
+    expect(
+      state.log.some(
+        (entry) => entry.event.kind === 'staggered' && entry.event.actorId === 'a',
+      ),
+    ).toBe(true)
 
     let after = state
     for (let index = 0; index < 40 && !getFreeActors(after).includes('a'); index += 1) {
@@ -178,6 +184,20 @@ describe('support skills', () => {
       after = applyTransition(after, transition)
     }
     expect(getFreeActors(after)).toContain('a')
+  })
+
+  it('applies only hitstun when the target had no action to interrupt', () => {
+    let state = makeCombat()
+    state = startSkill(state, 'b', 'fast', 'a')
+    state = advanceUntilAnotherHit(state)
+
+    expect(state.actors.a?.runtime.hitstunUntil).toBeGreaterThan(state.timeline.tick)
+    expect(state.actors.a?.runtime.staggeredUntil).toBe(0)
+    expect(
+      state.log.some(
+        (entry) => entry.event.kind === 'staggered' && entry.event.actorId === 'a',
+      ),
+    ).toBe(false)
   })
 
   it('applies shout damage buffs until they expire', () => {

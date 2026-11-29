@@ -10,7 +10,7 @@ const reflexDelay = (reflex: number): number => Math.max(800 - 50 * reflex, 100)
 export const standardRules: Ruleset = {
   reflexDelay,
   perception: { base: 1200, scale: 50, floor: 100 },
-  interruptDuringStartup: { damageMultiplier: 1.5, stagger: 0 },
+  interruptDuringStartup: { damageMultiplier: 1.5, stagger: 400 },
   speedScaling: { rate: 10, startupFloor: 100 },
   damageMultiplier: 3,
   enemyDamageMultiplier: 1.5,

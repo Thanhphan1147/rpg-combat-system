@@ -190,6 +190,7 @@ function cancelOthers(
   byActorId: ActorId,
   bySkillId: string,
   hitstun?: number,
+  stagger?: number,
 ): CombatState {
   let next = state
   for (const other of state.timeline.active) {
@@ -213,6 +214,10 @@ function cancelOthers(
     next = removeInstance(next, other.instanceId)
     if (hitstun !== undefined) {
       next = lockUntil(next, other.actorId, 'hitstunUntil', at + hitstun)
+    }
+    if (stagger !== undefined && stagger > 0) {
+      next = lockUntil(next, other.actorId, 'staggeredUntil', at + stagger)
+      next = emit(next, { kind: 'staggered', actorId: other.actorId })
     }
     if (definition?.kind === 'attack' || hitstun !== undefined) {
       next = emit(next, {
@@ -342,13 +347,10 @@ function resolveAttack(
     attack.actorId,
     attack.skillId,
     hitstun,
+    state.rules.interruptDuringStartup.stagger,
   )
   next = applyDamage(next, targetId, damage)
   next = lockUntil(next, targetId, 'hitstunUntil', at + hitstun)
-  if (cleanInterrupt && next.rules.interruptDuringStartup.stagger > 0) {
-    next = lockUntil(next, targetId, 'staggeredUntil', at + next.rules.interruptDuringStartup.stagger)
-    next = emit(next, { kind: 'staggered', actorId: targetId })
-  }
 
   if (attack.traded) {
     next = { ...next, timeline: { ...next.timeline, active: [] } }
