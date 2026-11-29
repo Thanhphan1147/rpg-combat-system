@@ -387,6 +387,22 @@
     return { start: 0, end: end + CENTITICKS_PER_TICK / 2 }
   })
 
+  const tickMarks = $derived.by(() => {
+    const span = historyWindow.end - historyWindow.start
+    const stepTicks =
+      span > 80 * CENTITICKS_PER_TICK
+        ? 20
+        : span > 40 * CENTITICKS_PER_TICK
+          ? 10
+          : 5
+    const step = stepTicks * CENTITICKS_PER_TICK
+    const marks: Array<{ key: string; tick: number }> = []
+    for (let tick = 0; tick <= historyWindow.end; tick += step) {
+      marks.push({ key: `tick-${tick}`, tick })
+    }
+    return marks
+  })
+
   function revealNarration(target: number): void {
     if (revealTimer !== undefined) {
       clearTimeout(revealTimer)
@@ -1058,7 +1074,17 @@
             {@const actorHitstuns = timelineHitstuns.filter((hitstun) => hitstun.actorId === actorId)}
             <div class="history-column">
               <div class="history-actor">{actorName(actorId)}</div>
+              <div class="tl-axis">
+                {#each tickMarks as mark (mark.key)}
+                  <span class="tl-axis-label" style="left:{pct(mark.tick)}%">
+                    {formatTick(mark.tick)}
+                  </span>
+                {/each}
+              </div>
               <div class="tl-lane">
+                {#each tickMarks as mark (mark.key)}
+                  <div class="tl-grid" style="left:{pct(mark.tick)}%"></div>
+                {/each}
                 {#each actorBars as bar (bar.key)}
                   <div
                     class="tl-seg tl-startup"
@@ -1095,6 +1121,9 @@
                 ></div>
               </div>
               <div class="tl-hitstun-lane" title="Hitstun">
+                {#each tickMarks as mark (mark.key)}
+                  <div class="tl-grid" style="left:{pct(mark.tick)}%"></div>
+                {/each}
                 {#each actorHitstuns as hitstun (hitstun.key)}
                   <div
                     class="tl-hitstun"

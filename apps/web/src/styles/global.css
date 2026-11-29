@@ -277,6 +277,30 @@ button.ghost {
   color: #c9a45c;
 }
 
+.tl-axis {
+  position: relative;
+  height: 12px;
+  margin: 2px 0 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  color: #5b564c;
+}
+
+.tl-axis-label {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.tl-grid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dotted #242424;
+  pointer-events: none;
+}
+
 .tl-lane {
   position: relative;
   height: 20px;
