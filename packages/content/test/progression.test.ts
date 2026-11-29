@@ -57,17 +57,18 @@ describe('progression', () => {
   })
 
   it('starts each class with its signature skill and name', () => {
-    const expectations: Array<[PlayerClassId, string]> = [
-      ['warrior', 'guard'],
-      ['rogue', 'dodge'],
-      ['berserker', 'shout'],
-      ['paladin', 'heal'],
+    const expectations: Array<[PlayerClassId, string, string]> = [
+      ['warrior', 'guard', 'shieldRam'],
+      ['rogue', 'dodge', 'quickStab'],
+      ['berserker', 'shout', 'wildSwing'],
+      ['paladin', 'heal', 'smite'],
     ]
-    for (const [classId, skillId] of expectations) {
+    for (const [classId, signature, fastSkill] of expectations) {
       const run = createRun(classId)
       expect(run.classId).toBe(classId)
       expect(playerSkillIds(run)).toContain('basic')
-      expect(playerSkillIds(run)).toContain(skillId)
+      expect(playerSkillIds(run)).toContain(signature)
+      expect(playerSkillIds(run)).toContain(fastSkill)
       expect(buildPlayer(run).character.name).toBe(findPlayerClass(classId).name)
     }
   })

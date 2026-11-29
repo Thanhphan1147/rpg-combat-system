@@ -14,25 +14,25 @@ export const PLAYER_CLASSES: PlayerClass[] = [
     id: 'warrior',
     name: 'Warrior',
     description: 'A steady blade behind a raised shield. Reliable, and hard to break.',
-    skillIds: ['basic', 'guard'],
+    skillIds: ['basic', 'guard', 'shieldRam'],
   },
   {
     id: 'rogue',
     name: 'Rogue',
     description: 'Light on their feet. Slip the blow, then make the miss count.',
-    skillIds: ['basic', 'dodge'],
+    skillIds: ['basic', 'dodge', 'quickStab'],
   },
   {
     id: 'berserker',
     name: 'Berserker',
     description: 'A roaring brute. Shrug off pain and hit back twice as hard.',
-    skillIds: ['basic', 'shout'],
+    skillIds: ['basic', 'shout', 'wildSwing'],
   },
   {
     id: 'paladin',
     name: 'Paladin',
     description: 'A patient light. Mend your wounds and outlast the dark.',
-    skillIds: ['basic', 'heal'],
+    skillIds: ['basic', 'heal', 'smite'],
   },
 ]
 
