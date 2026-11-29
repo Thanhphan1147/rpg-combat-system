@@ -204,9 +204,31 @@ button.ghost {
   color: #6f6a5e;
 }
 
+.history-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .history-legend {
   display: flex;
   gap: 10px;
+}
+
+.copy-timeline {
+  padding: 2px 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8a8172;
+  border-color: #2a2a2a;
+}
+
+.copy-timeline:hover {
+  color: #f4ecd8;
+  border-color: #c9a45c;
 }
 
 .legend-decision {

@@ -78,6 +78,7 @@
   let combat = $state<CombatState>(opening.combat)
   let logElement = $state<HTMLElement>()
   let debug = $state(false)
+  let copyState = $state<'idle' | 'copied' | 'failed'>('idle')
   let revealedCount = $state(0)
   let fightSerial = $state(0)
   let revealTimer: ReturnType<typeof setTimeout> | undefined
@@ -814,6 +815,115 @@
   function formatTick(value: number): string {
     return (value / CENTITICKS_PER_TICK).toFixed(1)
   }
+  function timelinePlaintext(): string {
+    const lines: string[] = []
+    lines.push('=== COMBAT TIMELINE ===')
+    lines.push(`encounter: ${encounter.title} (${encounter.id}) · level ${encounter.level}`)
+    lines.push(`class: ${playerClass.name} · run level ${run.level} · xp ${run.xp}/${xpForNextLevel(run.level)}`)
+    lines.push(`now: tick ${formatTick(combat.timeline.tick)}`)
+    lines.push(
+      `rules: damage x${combat.rules.damageMultiplier ?? 1} · enemy damage x${combat.rules.enemyDamageMultiplier ?? 1} · hitstun x${combat.rules.hitstunMultiplier ?? 1}`,
+    )
+    lines.push('')
+
+    for (const actorId of combat.roster) {
+      const actor = combat.actors[actorId]
+      const side = actor?.side ?? '?'
+      lines.push(`--- ${actorName(actorId)} (${actorId}, ${side}) ---`)
+      lines.push(
+        `hp ${actor?.runtime.hp ?? 0}/${getMaxHp(combat, actorId)} · ${STAT_ROWS.map(
+          (row) => `${row.label} ${getEffectiveStat(combat, actorId, row.key)}`,
+        ).join(' · ')}`,
+      )
+      lines.push(
+        `hitstun until ${formatTick(actor?.runtime.hitstunUntil ?? 0)} · stagger until ${formatTick(actor?.runtime.staggeredUntil ?? 0)}`,
+      )
+      const buffs =
+        actor?.runtime.buffs.filter((buff) => buff.expiresAt > combat.timeline.tick) ?? []
+      if (buffs.length > 0) {
+        lines.push(
+          `buffs: ${buffs
+            .map((buff) => `${skillName(buff.skillId)} until ${formatTick(buff.expiresAt)}`)
+            .join(' · ')}`,
+        )
+      }
+
+      const bars = timelineHistory.filter((bar) => bar.actorId === actorId)
+      if (bars.length === 0) {
+        lines.push('  no actions')
+      }
+      for (const bar of bars) {
+        const target = bar.targetActorId !== null ? ` → ${actorName(bar.targetActorId)}` : ''
+        const incoming =
+          bar.incomingInstanceId !== null ? ` (incoming ${bar.incomingInstanceId})` : ''
+        lines.push(
+          `  [${formatTick(bar.startedAt)}] ${skillName(bar.skillId)} (${bar.skillId})${target}${incoming}${bar.active ? ' ACTIVE' : ''}`,
+        )
+        lines.push(
+          `    startup ${formatTick(bar.startedAt)}-${formatTick(bar.startupEnd)} · delivery ${formatTick(bar.startupEnd)}-${formatTick(bar.connectAt)} · ending ${formatTick(bar.connectAt)}-${formatTick(bar.endsAt)}`,
+        )
+        if (bar.outcomes.length > 0) {
+          lines.push(
+            `    outcomes: ${bar.outcomes
+              .map((outcome) => `${outcome.label} @ ${formatTick(outcome.tick)}`)
+              .join(' · ')}`,
+          )
+        }
+      }
+      const hitstuns = timelineHitstuns.filter((hitstun) => hitstun.actorId === actorId)
+      if (hitstuns.length > 0) {
+        lines.push(
+          `  hitstun: ${hitstuns
+            .map((hitstun) => `${formatTick(hitstun.startedAt)}-${formatTick(hitstun.endsAt)}`)
+            .join(' · ')}`,
+        )
+      }
+      lines.push('')
+    }
+
+    lines.push('--- CHRONOLOGICAL LOG ---')
+    for (const entry of combat.log) {
+      lines.push(`[${formatTick(entry.tick)}] ${JSON.stringify(entry.event)}`)
+    }
+    return lines.join('\n')
+  }
+
+  function fallbackCopy(text: string): boolean {
+    const area = document.createElement('textarea')
+    area.value = text
+    area.style.position = 'fixed'
+    area.style.opacity = '0'
+    document.body.appendChild(area)
+    area.focus()
+    area.select()
+    let copied = false
+    try {
+      copied = document.execCommand('copy')
+    } finally {
+      area.remove()
+    }
+    return copied
+  }
+
+  async function copyTimeline(): Promise<void> {
+    const text = timelinePlaintext()
+    let copied = false
+    try {
+      if (navigator.clipboard !== undefined) {
+        await navigator.clipboard.writeText(text)
+        copied = true
+      }
+    } catch {
+      copied = false
+    }
+    if (!copied) {
+      copied = fallbackCopy(text)
+    }
+    copyState = copied ? 'copied' : 'failed'
+    setTimeout(() => {
+      copyState = 'idle'
+    }, 1500)
+  }
 </script>
 
 {#if started}
@@ -883,10 +993,19 @@
       <div class="history">
         <div class="timeline-head">
           <span>timeline history · now {formatTick(combat.timeline.tick)}</span>
-          <span class="history-legend">
-            <span class="legend-decision">◆ decision</span>
-            <span class="legend-resolution">● resolution</span>
-            <span class="legend-hitstun">▬ hitstun</span>
+          <span class="history-tools">
+            <span class="history-legend">
+              <span class="legend-decision">◆ decision</span>
+              <span class="legend-resolution">● resolution</span>
+              <span class="legend-hitstun">▬ hitstun</span>
+            </span>
+            <button class="copy-timeline" onclick={copyTimeline}>
+              {copyState === 'copied'
+                ? 'copied'
+                : copyState === 'failed'
+                  ? 'copy failed'
+                  : 'copy timeline'}
+            </button>
           </span>
         </div>
         <div class="history-columns">
