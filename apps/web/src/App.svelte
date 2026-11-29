@@ -467,20 +467,20 @@
   }
 
   function describeIncoming(attackerId: ActorId, skillId: SkillId): string {
+    const actor = object(attackerId)
     const skill = combat.content.skills[skillId]
     if (skill === undefined) {
-      return fill(NARRATION.skillUsedEnemy, { actor: subject(attackerId), skill: skillId })
+      return fill(NARRATION.enemyAttackFallback, { actor })
     }
     const observer = combat.roster.find((id) => id !== attackerId)
     if (observer === undefined) {
-      return fill(NARRATION.skillUsedEnemy, { actor: subject(attackerId), skill: skill.name })
+      return `${actor} ${skill.vagueDescription}.`
     }
     const perception = getEffectiveStat(combat, observer, Stat.Perception)
     const readable =
       readTicks(perception, combat.rules) <= scalePhases(combat, attackerId, skill).startup
-    return readable
-      ? fill(NARRATION.skillUsedEnemy, { actor: subject(attackerId), skill: skill.name })
-      : skill.vagueDescription
+    const description = readable ? skill.preciseDescription : skill.vagueDescription
+    return `${actor} ${description}.`
   }
 
   function pct(tick: number): number {

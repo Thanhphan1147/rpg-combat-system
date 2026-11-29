@@ -4,9 +4,9 @@
  */
 export const NARRATION = {
   skillUsedPlayer: '[ you used {{skill}} ]',
-  skillUsedEnemy: '{{actor}} winds up a {{skill}}.',
   reactionUsedPlayer: '[ you used {{skill}} ]',
   reactionUsedEnemy: '{{actor}} answers with a {{skill}}.',
+  enemyAttackFallback: '{{actor}} attacks.',
   hitPlayer: '[ you took {{damage}} damage from {{actor}} with {{skill}} ]',
   hitEnemy: '[ you hit {{target}} with {{skill}} for {{damage}} damage ]',
   blockedPlayer: '[ you blocked {{skill}} ]',
