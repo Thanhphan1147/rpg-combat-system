@@ -878,8 +878,12 @@
         (row) => `${row.label} +${run.bonusStats[row.key]}`,
       ).join(' · ')}`,
     )
+    const fastHitstun =
+      combat.rules.fastHitstunThreshold !== undefined
+        ? `≤${formatTick(combat.rules.fastHitstunThreshold)} ticks x${combat.rules.fastHitstunFactor ?? 1}`
+        : 'off'
     lines.push(
-      `rules: damage x${combat.rules.damageMultiplier ?? 1} · enemy damage x${combat.rules.enemyDamageMultiplier ?? 1} · hitstun x${combat.rules.hitstunMultiplier ?? 1}`,
+      `rules: damage x${combat.rules.damageMultiplier ?? 1} · enemy damage x${combat.rules.enemyDamageMultiplier ?? 1} · hitstun x${combat.rules.hitstunMultiplier ?? 1} · fast hitstun ${fastHitstun}`,
     )
     lines.push('')
 

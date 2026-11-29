@@ -320,9 +320,19 @@ function resolveAttack(
     )
   }
 
+  const fastThreshold = state.rules.fastHitstunThreshold ?? 0
+  const fastFactor =
+    fastThreshold > 0 &&
+    attack.startupTicks + attack.deliveryTicks <= fastThreshold
+      ? (state.rules.fastHitstunFactor ?? 1)
+      : 1
   const hitstun = Math.max(
     0,
-    Math.round(attackDefinition.hitstun * (state.rules.hitstunMultiplier ?? 1)),
+    Math.round(
+      attackDefinition.hitstun *
+        (state.rules.hitstunMultiplier ?? 1) *
+        fastFactor,
+    ),
   )
 
   let next = cancelOthers(

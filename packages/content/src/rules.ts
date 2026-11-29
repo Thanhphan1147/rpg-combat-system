@@ -15,4 +15,6 @@ export const standardRules: Ruleset = {
   damageMultiplier: 3,
   enemyDamageMultiplier: 1.5,
   hitstunMultiplier: 0.4,
+  fastHitstunThreshold: 500,
+  fastHitstunFactor: 0.05,
 }

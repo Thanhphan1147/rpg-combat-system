@@ -73,6 +73,10 @@ export interface Ruleset {
   enemyDamageMultiplier?: number
   /** Multiplier applied to skill hitstun. Defaults to 1. */
   hitstunMultiplier?: number
+  /** Actual-connect threshold (centiticks) for fast attacks; 0/off by default. */
+  fastHitstunThreshold?: number
+  /** Hitstun factor applied to attacks at or under the fast threshold. */
+  fastHitstunFactor?: number
 }
 
 export interface CombatState {
