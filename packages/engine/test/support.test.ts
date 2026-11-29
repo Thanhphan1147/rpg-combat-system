@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createCombat, startSkill } from '../src/combat'
-import { applyTransition, nextTransition } from '../src/timeline'
+import { applyTransition, getFreeActors, nextTransition } from '../src/timeline'
 import type { CombatEvent } from '../src/types/events'
 import type { ActorId } from '../src/types/ids'
 import type { SkillDef } from '../src/types/skill'
@@ -35,6 +35,14 @@ function makeContent(): ContentBundle {
   return {
     skills: {
       strike: makeSkill({ id: 'strike', power: 10 }),
+      fast: makeSkill({
+        id: 'fast',
+        startup: 0,
+        delivery: 1,
+        ending: 1,
+        power: 5,
+        hitstun: 4,
+      }),
       shout: makeSkill({
         id: 'shout',
         name: 'Shout',
@@ -73,7 +81,7 @@ function makeCombat(heroHp = 100): CombatState {
     rules,
     combatants: [
       { id: 'a', side: 'player', characterId: 'hero', skillIds: ['shout', 'heal', 'strike'], hp: heroHp },
-      { id: 'b', side: 'enemy', characterId: 'foe', skillIds: ['strike'] },
+      { id: 'b', side: 'enemy', characterId: 'foe', skillIds: ['strike', 'fast'] },
     ],
   })
 }
@@ -140,6 +148,36 @@ describe('support skills', () => {
     state = startSkill(state, 'a', 'heal')
     state = advanceUntil(state, 'healed')
     expect(state.actors.a?.runtime.hp).toBe(80)
+  })
+
+  it('skips an interrupted action and applies hitstun', () => {
+    let state = makeCombat()
+    state = startSkill(state, 'a', 'heal')
+    state = startSkill(state, 'b', 'fast', 'a')
+    state = advanceUntil(state, 'interrupted')
+
+    const interrupted = state.log.find((entry) => entry.event.kind === 'interrupted')?.event
+    expect(interrupted?.kind).toBe('interrupted')
+    if (interrupted?.kind === 'interrupted') {
+      expect(interrupted.actorId).toBe('a')
+      expect(interrupted.skillId).toBe('heal')
+    }
+    expect(
+      state.timeline.active.some(
+        (skill) => skill.actorId === 'a' && skill.skillId === 'heal',
+      ),
+    ).toBe(false)
+    expect(state.actors.a?.runtime.hitstunUntil).toBeGreaterThan(state.timeline.tick)
+
+    let after = state
+    for (let index = 0; index < 40 && !getFreeActors(after).includes('a'); index += 1) {
+      const transition = nextTransition(after)
+      if (transition === null) {
+        break
+      }
+      after = applyTransition(after, transition)
+    }
+    expect(getFreeActors(after)).toContain('a')
   })
 
   it('applies shout damage buffs until they expire', () => {

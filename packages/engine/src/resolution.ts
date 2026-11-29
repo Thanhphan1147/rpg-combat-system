@@ -180,7 +180,8 @@ function recordDefence(state: CombatState, reaction: TimelineSkill): CombatState
 /**
  * Ends the exchange for everything except an armored skill already in delivery.
  * Those are marked `traded` instead of cancelled, so they still land. All other
- * unresolved skills are removed; cancelled attacks are narrated as interrupted.
+ * unresolved skills are removed and their actors are put into hitstun at the
+ * interrupt tick, skipping the rest of the action.
  */
 function cancelOthers(
   state: CombatState,
@@ -188,6 +189,7 @@ function cancelOthers(
   at: number,
   byActorId: ActorId,
   bySkillId: string,
+  hitstun?: number,
 ): CombatState {
   let next = state
   for (const other of state.timeline.active) {
@@ -209,7 +211,10 @@ function cancelOthers(
     }
 
     next = removeInstance(next, other.instanceId)
-    if (definition?.kind === 'attack') {
+    if (hitstun !== undefined) {
+      next = lockUntil(next, other.actorId, 'hitstunUntil', at + hitstun)
+    }
+    if (definition?.kind === 'attack' || hitstun !== undefined) {
       next = emit(next, {
         kind: 'interrupted',
         actorId: other.actorId,
@@ -314,7 +319,14 @@ function resolveAttack(
     )
   }
 
-  let next = cancelOthers(state, attack.instanceId, at, attack.actorId, attack.skillId)
+  let next = cancelOthers(
+    state,
+    attack.instanceId,
+    at,
+    attack.actorId,
+    attack.skillId,
+    attackDefinition.hitstun,
+  )
   next = applyDamage(next, targetId, damage)
   next = lockUntil(next, targetId, 'hitstunUntil', at + attackDefinition.hitstun)
   if (cleanInterrupt) {
