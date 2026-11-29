@@ -14,4 +14,5 @@ export const standardRules: Ruleset = {
   speedScaling: { rate: 1, startupFloor: 100 },
   damageMultiplier: 3,
   enemyDamageMultiplier: 1.5,
+  hitstunMultiplier: 0.4,
 }

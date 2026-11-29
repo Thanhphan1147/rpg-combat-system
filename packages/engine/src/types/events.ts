@@ -13,7 +13,14 @@ export type CombatEvent =
       skillId: SkillId
       incomingInstanceId: InstanceId
     }
-  | { kind: 'hit'; actorId: ActorId; targetActorId: ActorId; skillId: SkillId; damage: number }
+  | {
+      kind: 'hit'
+      actorId: ActorId
+      targetActorId: ActorId
+      skillId: SkillId
+      damage: number
+      hitstun: number
+    }
   | { kind: 'blocked'; actorId: ActorId; targetActorId: ActorId; skillId: SkillId }
   | { kind: 'dodged'; actorId: ActorId; targetActorId: ActorId; skillId: SkillId }
   | { kind: 'parried'; actorId: ActorId; targetActorId: ActorId; skillId: SkillId }
@@ -23,6 +30,7 @@ export type CombatEvent =
       skillId: SkillId
       byActorId: ActorId
       bySkillId: SkillId
+      hitstun?: number
     }
   | { kind: 'staggered'; actorId: ActorId }
   | { kind: 'armored'; actorId: ActorId; skillId: SkillId }

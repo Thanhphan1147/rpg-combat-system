@@ -71,6 +71,8 @@ export interface Ruleset {
   damageMultiplier?: number
   /** Extra multiplier for damage dealt by enemies. Defaults to 1. */
   enemyDamageMultiplier?: number
+  /** Multiplier applied to skill hitstun. Defaults to 1. */
+  hitstunMultiplier?: number
 }
 
 export interface CombatState {

@@ -336,6 +336,38 @@
     return bars
   })
 
+  interface TimelineHitstun {
+    key: string
+    actorId: ActorId
+    startedAt: number
+    endsAt: number
+  }
+
+  const timelineHitstuns = $derived.by((): TimelineHitstun[] => {
+    const result: TimelineHitstun[] = []
+    const seen = new Set<string>()
+    const add = (actorId: ActorId, startedAt: number, duration: number): void => {
+      if (duration <= 0) {
+        return
+      }
+      const key = `${actorId}:${startedAt}:${duration}`
+      if (seen.has(key)) {
+        return
+      }
+      seen.add(key)
+      result.push({ key, actorId, startedAt, endsAt: startedAt + duration })
+    }
+    for (const entry of combat.log) {
+      const event = entry.event
+      if (event.kind === 'hit') {
+        add(event.targetActorId, entry.tick, event.hitstun)
+      } else if (event.kind === 'interrupted' && event.hitstun !== undefined) {
+        add(event.actorId, entry.tick, event.hitstun)
+      }
+    }
+    return result
+  })
+
   const historyWindow = $derived.by(() => {
     const ticks = [0, combat.timeline.tick]
     for (const bar of timelineHistory) {
@@ -343,6 +375,9 @@
       for (const outcome of bar.outcomes) {
         ticks.push(outcome.tick)
       }
+    }
+    for (const hitstun of timelineHitstuns) {
+      ticks.push(hitstun.startedAt, hitstun.endsAt)
     }
     const end = Math.max(...ticks, CENTITICKS_PER_TICK)
     return { start: 0, end: end + CENTITICKS_PER_TICK / 2 }
@@ -851,11 +886,13 @@
           <span class="history-legend">
             <span class="legend-decision">◆ decision</span>
             <span class="legend-resolution">● resolution</span>
+            <span class="legend-hitstun">▬ hitstun</span>
           </span>
         </div>
         <div class="history-columns">
           {#each combat.roster as actorId (actorId)}
             {@const actorBars = timelineHistory.filter((bar) => bar.actorId === actorId)}
+            {@const actorHitstuns = timelineHitstuns.filter((hitstun) => hitstun.actorId === actorId)}
             <div class="history-column">
               <div class="history-actor">{actorName(actorId)}</div>
               <div class="tl-lane">
@@ -887,6 +924,20 @@
                       title="{outcome.label} @ {formatTick(outcome.tick)}"
                     ></div>
                   {/each}
+                {/each}
+                <div
+                  class="tl-now"
+                  style="left:{pct(combat.timeline.tick)}%"
+                  title="Current tick"
+                ></div>
+              </div>
+              <div class="tl-hitstun-lane" title="Hitstun">
+                {#each actorHitstuns as hitstun (hitstun.key)}
+                  <div
+                    class="tl-hitstun"
+                    style="left:{pct(hitstun.startedAt)}%; width:{pct(hitstun.endsAt) - pct(hitstun.startedAt)}%"
+                    title="hitstun {formatTick(hitstun.startedAt)}–{formatTick(hitstun.endsAt)}"
+                  ></div>
                 {/each}
                 <div
                   class="tl-now"

@@ -217,6 +217,10 @@ button.ghost {
   color: #7ec8a8;
 }
 
+.legend-hitstun {
+  color: #d98a6a;
+}
+
 .history-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -258,6 +262,29 @@ button.ghost {
   background: #111;
   border-radius: 2px;
   overflow: visible;
+}
+
+.tl-hitstun-lane {
+  position: relative;
+  height: 8px;
+  margin: 2px 0 4px;
+  background: #111;
+  border-radius: 2px;
+  overflow: visible;
+}
+
+.tl-hitstun {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #d98a6a;
+  opacity: 0.75;
+  border-radius: 1px;
+}
+
+.tl-hitstun-lane .tl-now {
+  top: -2px;
+  bottom: -2px;
 }
 
 .tl-seg {

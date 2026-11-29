@@ -221,6 +221,7 @@ function cancelOthers(
         skillId: other.skillId,
         byActorId,
         bySkillId,
+        ...(hitstun !== undefined ? { hitstun } : {}),
       })
     }
   }
@@ -319,16 +320,21 @@ function resolveAttack(
     )
   }
 
+  const hitstun = Math.max(
+    0,
+    Math.round(attackDefinition.hitstun * (state.rules.hitstunMultiplier ?? 1)),
+  )
+
   let next = cancelOthers(
     state,
     attack.instanceId,
     at,
     attack.actorId,
     attack.skillId,
-    attackDefinition.hitstun,
+    hitstun,
   )
   next = applyDamage(next, targetId, damage)
-  next = lockUntil(next, targetId, 'hitstunUntil', at + attackDefinition.hitstun)
+  next = lockUntil(next, targetId, 'hitstunUntil', at + hitstun)
   if (cleanInterrupt) {
     next = lockUntil(next, targetId, 'staggeredUntil', at + next.rules.interruptDuringStartup.stagger)
     next = emit(next, { kind: 'staggered', actorId: targetId })
@@ -344,6 +350,7 @@ function resolveAttack(
     targetActorId: targetId,
     skillId: attack.skillId,
     damage,
+    hitstun,
   }
   return withEnd(state, emit(next, event))
 }
