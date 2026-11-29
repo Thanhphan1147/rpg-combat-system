@@ -12,7 +12,7 @@ import type { SkillDef } from '../src/types/skill'
 import type { CombatState, ContentBundle, Ruleset } from '../src/types/state'
 
 const rules: Ruleset = {
-  reflex: { base: 12, scale: 0.5, floor: 1 },
+  reflexDelay: (reflex) => Math.max(12 - 0.5 * reflex, 1),
   perception: { base: 12, scale: 0.5, floor: 1 },
   interruptDuringStartup: { damageMultiplier: 1.5, stagger: 4 },
   speedScaling: { rate: 0, startupFloor: 0 },

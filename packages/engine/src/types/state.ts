@@ -62,7 +62,8 @@ export type CombatOutcome =
   | { status: 'ended'; winner: ActorId }
 
 export interface Ruleset {
-  reflex: { base: number; scale: number; floor: number }
+  /** Reaction delay in ticks for a Reflex value. Formula lives in content. */
+  reflexDelay: (reflex: number) => number
   perception: { base: number; scale: number; floor: number }
   interruptDuringStartup: { damageMultiplier: number; stagger: number }
   speedScaling: { rate: number; startupFloor: number }

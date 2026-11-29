@@ -221,9 +221,8 @@ export function hasReactionOpportunity(state: CombatState): boolean {
 }
 
 /**
- * Whether an attack is still in flight. While one is, an exchange is in
- * progress: free actors wait for the reaction window or the hit, and cannot
- * start a new action.
+ * Whether an attack is still in flight. Free actors may act even while one is;
+ * this is a utility for callers that need to know.
  */
 export function hasUnresolvedAttack(state: CombatState): boolean {
   return state.timeline.active.some((skill) => {
@@ -236,8 +235,8 @@ export function hasUnresolvedAttack(state: CombatState): boolean {
 }
 
 /**
- * Whether the engine is waiting on input: a reaction window is open, or an actor
- * is free to act *outside* an ongoing exchange.
+ * Whether the engine is waiting on input: a reaction window is open, or an
+ * actor is free to act.
  */
 export function isDecisionPoint(state: CombatState): boolean {
   if (state.outcome.status === 'ended') {
@@ -248,9 +247,6 @@ export function isDecisionPoint(state: CombatState): boolean {
   }
   if (hasCommitOpportunity(state)) {
     return true
-  }
-  if (hasUnresolvedAttack(state)) {
-    return false
   }
   return getFreeActors(state).length > 0
 }

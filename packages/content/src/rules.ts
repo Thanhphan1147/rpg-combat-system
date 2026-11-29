@@ -4,8 +4,11 @@ import type { Ruleset } from '@rpg/engine'
  * Shared tuning for the bundled encounters. Durations are in centiticks
  * (100 = one displayed tick).
  */
+/** Reaction delay in ticks. Higher Reflex reacts sooner; retune freely here. */
+const reflexDelay = (reflex: number): number => Math.max(800 - 5 * reflex, 100)
+
 export const standardRules: Ruleset = {
-  reflex: { base: 800, scale: 5, floor: 100 },
+  reflexDelay,
   perception: { base: 1200, scale: 5, floor: 100 },
   interruptDuringStartup: { damageMultiplier: 1.5, stagger: 400 },
   speedScaling: { rate: 1, startupFloor: 100 },

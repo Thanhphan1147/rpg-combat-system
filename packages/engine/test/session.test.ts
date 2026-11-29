@@ -6,7 +6,7 @@ import type { SkillDef } from '../src/types/skill'
 import type { CombatState, ContentBundle, Ruleset } from '../src/types/state'
 
 const rules: Ruleset = {
-  reflex: { base: 12, scale: 0.5, floor: 1 },
+  reflexDelay: (reflex) => Math.max(12 - 0.5 * reflex, 1),
   perception: { base: 12, scale: 0.5, floor: 1 },
   interruptDuringStartup: { damageMultiplier: 1.5, stagger: 4 },
   speedScaling: { rate: 0, startupFloor: 0 },
@@ -112,16 +112,18 @@ describe('session prompts', () => {
     }
   })
 
-  it('does not prompt the defender while an attack is unresolved', () => {
+  it('prompts a free defender immediately even while an attack is unresolved', () => {
     const state = startSkill(makeCombat(), 'a', 'jab', 'b')
-    expect(getPrompt(state)).toBeNull()
+    const prompt = getPrompt(state)
+    expect(prompt?.kind).toBe('action')
+    expect(prompt?.actorId).toBe('b')
   })
 
-  it('prompts the tempo holder after the exchange resolves', () => {
+  it('prompts the other free actor immediately after a commit', () => {
     const state = step(makeCombat(), { kind: 'act', skillId: 'jab' })
     const prompt = getPrompt(state)
     expect(prompt?.kind).toBe('action')
-    expect(prompt?.actorId).toBe('a')
+    expect(prompt?.actorId).toBe('b')
   })
 
   it('offers a reaction prompt at the reflex window', () => {

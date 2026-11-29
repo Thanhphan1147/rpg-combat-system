@@ -1,16 +1,12 @@
 import type { Ruleset } from './types/state'
 
 /**
- * Converts a Reflex stat into a reaction delay in whole ticks using the
- * configured diminishing curve with a floor:
- * `clamp(base - scale * reflex, floor, infinity)`.
- *
- * Lower is better: a higher Reflex reaches the floor sooner. Callers use this
- * to work out when a reactor may begin responding to an incoming skill.
+ * Converts a Reflex stat into a reaction delay in whole ticks. The formula is
+ * supplied by the content bundle via `rules.reflexDelay`, so it can be retuned
+ * without touching the engine.
  */
 export function reactionDelay(reflex: number, rules: Ruleset): number {
-  const raw = rules.reflex.base - rules.reflex.scale * reflex
-  return Math.max(Math.ceil(raw), Math.ceil(rules.reflex.floor), 0)
+  return Math.max(0, Math.ceil(rules.reflexDelay(reflex)))
 }
 
 /**
