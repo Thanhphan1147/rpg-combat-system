@@ -598,26 +598,40 @@
       return { kind: 'commit' }
     }
     if (current.kind === 'reaction') {
-      const candidates = current.options
+      const timed = current.options.map((option) => {
+        const definition = combat.content.skills[option.skillId]
+        if (definition === undefined) {
+          return { option, connectsAt: Number.POSITIVE_INFINITY }
+        }
+        const durations = scalePhases(combat, current.actorId, definition)
+        return {
+          option,
+          connectsAt: combat.timeline.tick + durations.startup + durations.delivery,
+        }
+      })
+
+      const defence = timed
         .filter(
-          (option) =>
-            option.kind === 'block' || option.kind === 'dodge' || option.kind === 'parry',
+          (candidate) =>
+            candidate.option.kind === 'block' ||
+            candidate.option.kind === 'dodge' ||
+            candidate.option.kind === 'parry',
         )
-        .map((option) => {
-          const definition = combat.content.skills[option.skillId]
-          if (definition === undefined) {
-            return { option, connectsAt: Number.POSITIVE_INFINITY }
-          }
-          const durations = scalePhases(combat, current.actorId, definition)
-          return {
-            option,
-            connectsAt: combat.timeline.tick + durations.startup + durations.delivery,
-          }
-        })
         .filter((candidate) => candidate.connectsAt <= current.incoming.connectAt)
-        .sort((a, b) => a.connectsAt - b.connectsAt)
-      const best = candidates[0]
-      return best ? { kind: 'react', skillId: best.option.skillId } : { kind: 'pass' }
+        .sort((a, b) => a.connectsAt - b.connectsAt)[0]
+      if (defence !== undefined) {
+        return { kind: 'react', skillId: defence.option.skillId }
+      }
+
+      const counters = timed.filter(
+        (candidate) =>
+          candidate.option.kind === 'attack' &&
+          candidate.connectsAt < current.incoming.connectAt,
+      )
+      const counter = counters[Math.floor(Math.random() * counters.length)]
+      return counter
+        ? { kind: 'react', skillId: counter.option.skillId }
+        : { kind: 'pass' }
     }
     const attacks = current.options.filter((option) => option.kind === 'attack')
     const pool = attacks.length > 0 ? attacks : current.options
