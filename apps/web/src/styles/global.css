@@ -488,6 +488,11 @@ button.ghost {
   white-space: nowrap;
 }
 
+.run-points {
+  color: #e0b35c;
+  white-space: nowrap;
+}
+
 .xp-track {
   flex: 1;
   height: 3px;

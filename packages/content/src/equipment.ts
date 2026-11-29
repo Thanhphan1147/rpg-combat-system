@@ -25,8 +25,8 @@ export interface Equipment {
 
 /** Fraction of an item's budget reserved for its signature stats. */
 export const EQUIPMENT_CORE_WEIGHT = 0.6
-export const EQUIPMENT_BASE_BUDGET = 40
-export const EQUIPMENT_BUDGET_PER_LEVEL = 15
+export const EQUIPMENT_BASE_BUDGET = 4
+export const EQUIPMENT_BUDGET_PER_LEVEL = 1.5
 
 interface RarityProfile {
   min: number
@@ -240,7 +240,11 @@ function rollBuffs(
   for (const [stat, jitter] of jittered) {
     const points = (budget * jitter) / total
     const value = stat === Stat.MaxHp ? Math.round(points * HP_PER_POINT) : Math.round(points)
-    const minimum = stat === Stat.MaxHp ? HP_PER_POINT : 1
+    const isCore = (profile.core[stat] ?? 0) > 0
+    if (!isCore && value <= 0) {
+      continue
+    }
+    const minimum = isCore ? (stat === Stat.MaxHp ? HP_PER_POINT : 1) : 0
     buffs[stat] = Math.max(minimum, value)
   }
   return buffs

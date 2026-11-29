@@ -88,7 +88,7 @@ export const enemyArchetypes: EnemyArchetype[] = [
     opening: 'You face a goblin clubber in battle.',
     xp: 100,
     essenceName: 'Clubber Essence',
-    essenceBuffs: { maxHp: 360, attack: 24, defense: 18 },
+    essenceBuffs: { maxHp: 36, attack: 2, defense: 2 },
   },
   {
     id: 'archer',
@@ -102,7 +102,7 @@ export const enemyArchetypes: EnemyArchetype[] = [
     opening: 'You face a goblin archer in battle.',
     xp: 90,
     essenceName: 'Archer Essence',
-    essenceBuffs: { speed: 36, reflex: 36, perception: 24, attack: 12 },
+    essenceBuffs: { speed: 4, reflex: 4, perception: 2, attack: 1 },
   },
   {
     id: 'berserker',
@@ -116,7 +116,7 @@ export const enemyArchetypes: EnemyArchetype[] = [
     opening: 'You face a goblin berserker in battle.',
     xp: 120,
     essenceName: 'Berserker Essence',
-    essenceBuffs: { maxHp: 480, attack: 36, defense: 12 },
+    essenceBuffs: { maxHp: 48, attack: 4, defense: 1 },
   },
   {
     id: 'skeleton',
@@ -130,7 +130,7 @@ export const enemyArchetypes: EnemyArchetype[] = [
     opening: 'A skeleton warrior rattles into your path.',
     xp: 140,
     essenceName: 'Skeleton Essence',
-    essenceBuffs: { maxHp: 360, defense: 30, perception: 12 },
+    essenceBuffs: { maxHp: 36, defense: 3, perception: 1 },
   },
   {
     id: 'lizardman',
@@ -144,7 +144,7 @@ export const enemyArchetypes: EnemyArchetype[] = [
     opening: 'A lizardman skirmisher slips from the reeds.',
     xp: 160,
     essenceName: 'Lizardman Essence',
-    essenceBuffs: { speed: 36, reflex: 36, perception: 24, attack: 18 },
+    essenceBuffs: { speed: 4, reflex: 4, perception: 2, attack: 2 },
   },
   {
     id: 'beastman',
@@ -158,7 +158,7 @@ export const enemyArchetypes: EnemyArchetype[] = [
     opening: 'A beastman brute blocks the way, snarling.',
     xp: 180,
     essenceName: 'Beastman Essence',
-    essenceBuffs: { maxHp: 480, attack: 36, defense: 18 },
+    essenceBuffs: { maxHp: 48, attack: 4, defense: 2 },
   },
   {
     id: 'skeletonCaptain',
@@ -171,7 +171,7 @@ export const enemyArchetypes: EnemyArchetype[] = [
     opening: 'A skeleton captain levels a blackened blade at you.',
     xp: 240,
     essenceName: 'Captain Essence',
-    essenceBuffs: { maxHp: 600, attack: 36, defense: 36 },
+    essenceBuffs: { maxHp: 60, attack: 4, defense: 4 },
   },
 ]
 

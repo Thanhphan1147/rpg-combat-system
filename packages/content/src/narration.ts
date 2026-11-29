@@ -38,6 +38,8 @@ export const NARRATION = {
   healedEnemy: '[ {{actor}} healed {{amount}} hp ]',
   xpGained: '[ you have gained {{xp}} experience ]',
   levelUp: '[ you have leveled up — level {{level}} ]',
+  statPointsGained: '[ you gained {{points}} stat points ]',
+  statAllocated: '[ you increased {{stat}} by {{value}} ]',
   obtainedItem: '[ you obtained {{item}} ]',
   foundEssence: '[ you found {{essence}} ]',
   equippedItem: '[ you equipped {{item}} ]',

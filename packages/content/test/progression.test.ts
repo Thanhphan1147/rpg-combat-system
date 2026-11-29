@@ -6,6 +6,7 @@ import type { PlayerClassId } from '../src/classes'
 import { createEquipment } from '../src/equipment'
 import type { Equipment } from '../src/equipment'
 import {
+  allocateStat,
   applyVictory,
   buildPlayer,
   createRun,
@@ -14,6 +15,7 @@ import {
   loadEssence,
   playerSkillIds,
   playerStats,
+  STAT_POINTS_PER_LEVEL,
   unequipItem,
   unloadEssence,
   xpForNextLevel,
@@ -75,6 +77,30 @@ describe('progression', () => {
     expect(drop.essences).toHaveLength(1)
     const noDrop = applyVictory(createRun(), reward('clubber'), () => 0.3)
     expect(noDrop.essences).toHaveLength(0)
+  })
+
+  it('awards stat points on level up and allocates them', () => {
+    let run = applyVictory(createRun(), reward('clubber'), neverDrop)
+    expect(run.level).toBe(2)
+    expect(run.statPoints).toBe(STAT_POINTS_PER_LEVEL)
+    expect(run.bonusStats).toEqual({
+      maxHp: 0,
+      attack: 0,
+      defense: 0,
+      speed: 0,
+      reflex: 0,
+      perception: 0,
+    })
+
+    const attackBefore = playerStats(run).attack
+    run = allocateStat(run, 'attack')
+    expect(run.statPoints).toBe(STAT_POINTS_PER_LEVEL - 1)
+    expect(playerStats(run).attack).toBe(attackBefore + 1)
+
+    const hpBefore = playerStats(run).maxHp
+    run = allocateStat(run, 'maxHp')
+    expect(playerStats(run).maxHp).toBe(hpBefore + 10)
+    expect(run.statPoints).toBe(STAT_POINTS_PER_LEVEL - 2)
   })
 
   it('takes gear, awards XP, and drops an essence on a successful roll', () => {

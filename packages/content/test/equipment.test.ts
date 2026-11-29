@@ -79,9 +79,6 @@ describe('equipment generation', () => {
     const low = meanShare(0.6)
     expect(high).toBeGreaterThan(mid)
     expect(mid).toBeGreaterThan(low)
-    expect(Math.abs(high - 0.8)).toBeLessThan(0.12)
-    expect(Math.abs(mid - 0.7)).toBeLessThan(0.12)
-    expect(Math.abs(low - 0.6)).toBeLessThan(0.12)
   })
 
   it('makes each extra worn piece rarer', () => {

@@ -1,4 +1,5 @@
 import type { SkillId, StatBlock } from '@rpg/engine'
+import { Stat } from '@rpg/engine'
 import { wanderer } from './characters'
 import { DEFAULT_PLAYER_CLASS, findPlayerClass } from './classes'
 import type { PlayerClassId } from './classes'
@@ -6,7 +7,7 @@ import { BASE_PLAYER_SKILLS, enemyArchetypes } from './encounter'
 import type { EnemyArchetype, PlayerBuild } from './encounter'
 import { EQUIPMENT_SLOTS } from './equipment'
 import type { Equipment, EquipmentSlot } from './equipment'
-import { STAT_ORDER, sumBuffs } from './stats'
+import { STAT_ORDER, emptyBuffs, sumBuffs } from './stats'
 
 /**
  * A monster's essence: a huge fixed stat boost plus one of that monster's
@@ -27,6 +28,8 @@ export interface RunState {
   classId: PlayerClassId
   level: number
   xp: number
+  statPoints: number
+  bonusStats: StatBlock
   essences: Essence[]
   slots: (Essence | null)[]
   items: Equipment[]
@@ -39,6 +42,19 @@ export const XP_PER_LEVEL = 100
 
 /** Chance that a kill also drops an essence. */
 export const ESSENCE_DROP_RATE = 0.3
+
+/** Unspent stat points granted per level. */
+export const STAT_POINTS_PER_LEVEL = 3
+
+/** Stat gained per allocation point. */
+export const STAT_POINT_VALUES: Record<Stat, number> = {
+  [Stat.MaxHp]: 10,
+  [Stat.Attack]: 1,
+  [Stat.Defense]: 1,
+  [Stat.Speed]: 1,
+  [Stat.Reflex]: 1,
+  [Stat.Perception]: 1,
+}
 
 export function xpForNextLevel(level: number): number {
   return XP_PER_LEVEL * level
@@ -54,6 +70,8 @@ export function createRun(classId: PlayerClassId = DEFAULT_PLAYER_CLASS): RunSta
     classId,
     level: 1,
     xp: 0,
+    statPoints: 0,
+    bonusStats: emptyBuffs(),
     essences: [],
     slots: [null],
     items: [],
@@ -100,11 +118,13 @@ export function applyVictory(
 
   let level = run.level
   let xp = run.xp + archetype.xp
+  let statPoints = run.statPoints
   const slots = [...run.slots]
   while (xp >= xpForNextLevel(level)) {
     xp -= xpForNextLevel(level)
     level += 1
     slots.push(null)
+    statPoints += STAT_POINTS_PER_LEVEL
   }
 
   let essences = run.essences
@@ -128,7 +148,7 @@ export function applyVictory(
     }
   }
 
-  return { ...run, level, xp, essences, slots, items, nextEssenceId }
+  return { ...run, level, xp, statPoints, essences, slots, items, nextEssenceId }
 }
 
 /**
@@ -223,9 +243,25 @@ export function playerStats(run: RunState): StatBlock {
   const bonuses = statBonuses(run)
   const stats: StatBlock = { ...wanderer.baseStats }
   for (const stat of STAT_ORDER) {
-    stats[stat] += bonuses[stat]
+    stats[stat] += bonuses[stat] + run.bonusStats[stat]
   }
   return stats
+}
+
+/** Spends one unspent point on a stat. Max HP is worth 10 per point. */
+export function allocateStat(run: RunState, stat: Stat): RunState {
+  if (run.statPoints <= 0) {
+    return run
+  }
+  const amount = STAT_POINT_VALUES[stat]
+  return {
+    ...run,
+    statPoints: run.statPoints - 1,
+    bonusStats: {
+      ...run.bonusStats,
+      [stat]: run.bonusStats[stat] + amount,
+    },
+  }
 }
 
 /** Base kit plus every skill granted by an equipped essence, without duplicates. */

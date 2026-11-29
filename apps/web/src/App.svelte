@@ -23,6 +23,7 @@
   } from '@rpg/engine'
   import { NARRATION, rollEncounter } from '@rpg/content'
   import {
+    allocateStat,
     applyVictory,
     buildPlayer,
     createRun,
@@ -33,6 +34,8 @@
     fillTemplate,
     loadEssence,
     PLAYER_CLASSES,
+    STAT_POINTS_PER_LEVEL,
+    STAT_POINT_VALUES,
     unequipItem,
     unloadEssence,
     xpForNextLevel,
@@ -458,6 +461,11 @@
     }
     if (next.level > run.level) {
       messages.push(fill(NARRATION.levelUp, { level: String(next.level) }))
+      messages.push(
+        fill(NARRATION.statPointsGained, {
+          points: String(STAT_POINTS_PER_LEVEL * (next.level - run.level)),
+        }),
+      )
     }
     for (const item of encounter.loot) {
       messages.push(fill(NARRATION.obtainedItem, { item: item.name }))
@@ -802,6 +810,25 @@
     }
   }
 
+  function statLabel(stat: Stat): string {
+    return STAT_ROWS.find((row) => row.key === stat)?.label ?? stat
+  }
+
+  function allocate(stat: Stat): void {
+    if (run.statPoints <= 0) {
+      return
+    }
+    const value = STAT_POINT_VALUES[stat]
+    run = allocateStat(run, stat)
+    runMessages = [
+      ...runMessages,
+      fill(NARRATION.statAllocated, {
+        stat: statLabel(stat),
+        value: String(value),
+      }),
+    ]
+  }
+
   function rarityLabel(rarity: string): string {
     return rarity.length > 0 ? rarity[0]!.toUpperCase() + rarity.slice(1) : rarity
   }
@@ -821,6 +848,11 @@
     lines.push(`encounter: ${encounter.title} (${encounter.id}) · level ${encounter.level}`)
     lines.push(`class: ${playerClass.name} · run level ${run.level} · xp ${run.xp}/${xpForNextLevel(run.level)}`)
     lines.push(`now: tick ${formatTick(combat.timeline.tick)}`)
+    lines.push(
+      `stat points: ${run.statPoints} unspent · allocated: ${STAT_ROWS.map(
+        (row) => `${row.label} +${run.bonusStats[row.key]}`,
+      ).join(' · ')}`,
+    )
     lines.push(
       `rules: damage x${combat.rules.damageMultiplier ?? 1} · enemy damage x${combat.rules.enemyDamageMultiplier ?? 1} · hitstun x${combat.rules.hitstunMultiplier ?? 1}`,
     )
@@ -959,6 +991,9 @@
     <div class="xp-track"><div class="xp-fill" style="width:{xpPercent}%"></div></div>
     <span class="run-xp">{run.xp} / {xpForNextLevel(run.level)} xp</span>
     <span class="run-slots">{run.slots.length} slot{run.slots.length === 1 ? '' : 's'}</span>
+    {#if run.statPoints > 0}
+      <span class="run-points">{run.statPoints} stat pts</span>
+    {/if}
   </div>
 
   {#if debug}
@@ -1227,6 +1262,20 @@
               <p class="hint">Click a filled essence slot to unload it.</p>
             {/if}
           </div>
+
+          {#if run.statPoints > 0}
+            <div class="inventory">
+              <div class="inventory-head">stat points: {run.statPoints}</div>
+              <div class="options">
+                {#each STAT_ROWS as row (row.key)}
+                  <button onclick={() => allocate(row.key)}>
+                    +{STAT_POINT_VALUES[row.key]} {row.label}
+                  </button>
+                {/each}
+              </div>
+              <p class="hint">Spend points to permanently raise your stats.</p>
+            </div>
+          {/if}
 
           <div class="meta-actions">
             <button onclick={keepFighting}>Keep fighting</button>

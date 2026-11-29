@@ -4,16 +4,16 @@ import { Stat as Stats } from '@rpg/engine'
 export const wanderer: CharacterTemplate = {
   id: 'wanderer',
   name: 'The Wanderer',
-  baseStats: { speed: 120, reflex: 120, perception: 120, maxHp: 1000, attack: 100, defense: 50 },
+  baseStats: { speed: 12, reflex: 12, perception: 12, maxHp: 100, attack: 10, defense: 5 },
 }
 
 const MINIMUMS: StatBlock = {
-  speed: 20,
-  reflex: 20,
-  perception: 20,
-  maxHp: 250,
-  attack: 20,
-  defense: 20,
+  speed: 2,
+  reflex: 2,
+  perception: 2,
+  maxHp: 25,
+  attack: 2,
+  defense: 2,
 }
 
 const STAT_ORDER: Stat[] = [

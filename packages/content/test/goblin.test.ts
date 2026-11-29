@@ -71,8 +71,8 @@ describe('goblin encounter', () => {
       const goblinTotal = total(goblin.baseStats)
       expect(goblinTotal).toBeGreaterThanOrEqual(min)
       expect(goblinTotal).toBeLessThanOrEqual(max)
-      expect(goblin.baseStats.maxHp).toBeGreaterThanOrEqual(250)
-      expect(goblin.baseStats.attack).toBeGreaterThanOrEqual(20)
+      expect(goblin.baseStats.maxHp).toBeGreaterThanOrEqual(25)
+      expect(goblin.baseStats.attack).toBeGreaterThanOrEqual(2)
     }
   })
 
