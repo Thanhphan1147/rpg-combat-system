@@ -27,6 +27,7 @@
     applyVictory,
     buildPlayer,
     createRun,
+    discardReserves,
     EQUIPMENT_SLOTS,
     findArchetype,
     findPlayerClass,
@@ -761,6 +762,7 @@
     selectedEssenceId = null
     lastEssence = null
     runMessages = []
+    run = discardReserves(run)
     fightSerial += 1
     revealedCount = 0
     const next = beginFight(run, encounter.id)
@@ -1328,6 +1330,9 @@
             </div>
           {/if}
 
+          <p class="hint">
+            Keep fighting leaves behind any gear or essences you haven't equipped or loaded.
+          </p>
           <div class="meta-actions">
             <button onclick={keepFighting}>Keep fighting</button>
             <button class="ghost" onclick={newRun}>New run</button>

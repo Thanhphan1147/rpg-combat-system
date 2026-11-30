@@ -8,6 +8,7 @@ import type { Equipment } from '../src/equipment'
 import {
   allocateStat,
   applyVictory,
+  discardReserves,
   buildPlayer,
   createRun,
   equipItem,
@@ -185,7 +186,7 @@ describe('progression', () => {
     expect(run.items.map((item) => item.id)).toContain(weaponTwo.id)
   })
 
-  it('keeps unequipped gear and essences between victories', () => {
+  it('discards un-equipped reserves when leaving an encounter', () => {
     const weapon = createEquipment('weapon', 1, seeded(20))
     const spareArmor = createEquipment('armor', 1, seeded(21))
     let run = applyVictory(
@@ -194,21 +195,20 @@ describe('progression', () => {
       alwaysDrop,
     )
     run = equipItem(run, weapon.id)
+    expect(run.items.map((item) => item.id)).toContain(spareArmor.id)
+    expect(run.essences).toHaveLength(1)
 
-    const spareItemIds = run.items.map((item) => item.id)
-    const spareEssenceIds = run.essences.map((essence) => essence.id)
-    expect(spareItemIds).toContain(spareArmor.id)
-    expect(spareEssenceIds).toHaveLength(1)
-
-    run = applyVictory(run, reward('archer', []), neverDrop)
-
-    for (const id of spareItemIds) {
-      expect(run.items.map((item) => item.id)).toContain(id)
+    const essence = run.essences[0]
+    if (essence === undefined) {
+      throw new Error('Expected an essence')
     }
-    for (const id of spareEssenceIds) {
-      expect(run.essences.map((essence) => essence.id)).toContain(id)
-    }
+    run = loadEssence(run, essence.id, 0)
+
+    run = discardReserves(run)
+    expect(run.items).toEqual([])
+    expect(run.essences).toEqual([])
     expect(run.gear.weapon?.id).toBe(weapon.id)
+    expect(run.slots[0]?.id).toBe(essence.id)
   })
 
   it('applies essence and equipment buffs and skills to the player build', () => {

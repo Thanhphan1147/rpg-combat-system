@@ -248,6 +248,11 @@ export function playerStats(run: RunState): StatBlock {
   return stats
 }
 
+/** Leaves behind any gear or essences not equipped/loaded for the next fight. */
+export function discardReserves(run: RunState): RunState {
+  return { ...run, items: [], essences: [] }
+}
+
 /** Spends one unspent point on a stat. Max HP is worth 10 per point. */
 export function allocateStat(run: RunState, stat: Stat): RunState {
   if (run.statPoints <= 0) {
