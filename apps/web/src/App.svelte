@@ -68,6 +68,7 @@
       excludeId,
       player: buildPlayer(currentRun),
       level: currentRun.level,
+      encounters: currentRun.encounters,
     })
     const combat = createCombat({
       content: encounter.content,
@@ -873,8 +874,8 @@
     const lines: string[] = []
     lines.push('=== COMBAT TIMELINE ===')
     lines.push(`encounter: ${encounter.title} (${encounter.id}) · level ${encounter.level}`)
-    lines.push(`class: ${playerClass.name} · run level ${run.level} · xp ${run.xp}/${xpForNextLevel(run.level)}`)
-    lines.push(`now: tick ${formatTick(combat.timeline.tick)}`)
+    lines.push(`class: ${playerClass.name} · run level ${run.level} · xp ${run.xp}/${xpForNextLevel(run.level)} · encounters ${run.encounters}`)
+    lines.push(`now: tick ${formatTick(combat.timeline.tick)} · encounters ${run.encounters}`)
     lines.push(
       `stat points: ${run.statPoints} unspent · allocated: ${STAT_ROWS.map(
         (row) => `${row.label} +${run.bonusStats[row.key]}`,
@@ -1028,6 +1029,7 @@
     <div class="xp-track"><div class="xp-fill" style="width:{xpPercent}%"></div></div>
     <span class="run-xp">{run.xp} / {xpForNextLevel(run.level)} xp</span>
     <span class="run-slots">{run.slots.length} slot{run.slots.length === 1 ? '' : 's'}</span>
+    <span class="run-encounters">{run.encounters} fight{run.encounters === 1 ? '' : 's'}</span>
     {#if run.statPoints > 0}
       <span class="run-points">{run.statPoints} stat pts</span>
     {/if}

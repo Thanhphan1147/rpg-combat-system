@@ -28,6 +28,7 @@ export interface RunState {
   classId: PlayerClassId
   level: number
   xp: number
+  encounters: number
   statPoints: number
   bonusStats: StatBlock
   essences: Essence[]
@@ -70,6 +71,7 @@ export function createRun(classId: PlayerClassId = DEFAULT_PLAYER_CLASS): RunSta
     classId,
     level: 1,
     xp: 0,
+    encounters: 0,
     statPoints: 0,
     bonusStats: emptyBuffs(),
     essences: [],
@@ -113,7 +115,7 @@ export function applyVictory(
   const archetype = findArchetype(reward.archetypeId)
   const items = [...run.items, ...reward.equipment]
   if (archetype === undefined) {
-    return { ...run, items }
+    return { ...run, items, encounters: run.encounters + 1 }
   }
 
   let level = run.level
@@ -148,7 +150,7 @@ export function applyVictory(
     }
   }
 
-  return { ...run, level, xp, statPoints, essences, slots, items, nextEssenceId }
+  return { ...run, level, xp, encounters: run.encounters + 1, statPoints, essences, slots, items, nextEssenceId }
 }
 
 /**

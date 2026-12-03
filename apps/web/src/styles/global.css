@@ -522,6 +522,11 @@ button.ghost {
   white-space: nowrap;
 }
 
+.run-encounters {
+  color: #6f6a5e;
+  white-space: nowrap;
+}
+
 .xp-track {
   flex: 1;
   height: 3px;

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   EQUIPMENT_SLOTS,
+  EQUIPMENT_SPECIALIZATIONS,
+  EQUIPMENT_TIERS,
   createEquipment,
+  equipmentTierForLevel,
   rollEquipment,
   rollEquipmentCount,
 } from '../src/equipment'
@@ -18,11 +21,11 @@ function seeded(seed: number): () => number {
 
 type StatKey = keyof Equipment['buffs']
 
-const CORE_STATS: Record<EquipmentSlot, StatKey[]> = {
-  weapon: ['attack'],
-  armor: ['maxHp', 'defense'],
-  helmet: ['perception', 'reflex'],
-  boots: ['speed'],
+function coreStatsFor(item: Equipment): StatKey[] {
+  const spec = EQUIPMENT_SPECIALIZATIONS[item.slot].find(
+    (candidate) => candidate.id === item.specializationId,
+  )
+  return spec === undefined ? [] : (Object.keys(spec.core) as StatKey[])
 }
 
 function points(value: number, stat: StatKey): number {
@@ -34,7 +37,7 @@ function coreShare(item: Equipment): number {
   if (total <= 0) {
     return 0
   }
-  const core = CORE_STATS[item.slot].reduce(
+  const core = coreStatsFor(item).reduce(
     (sum, stat) => sum + points(item.buffs[stat] ?? 0, stat),
     0,
   )
@@ -42,14 +45,17 @@ function coreShare(item: Equipment): number {
 }
 
 describe('equipment generation', () => {
-  it('gives every slot its signature stats', () => {
+  it('specializes in one or two core stats', () => {
     for (const slot of EQUIPMENT_SLOTS) {
       const item = createEquipment(slot, 1, seeded(1))
       expect(item.slot).toBe(slot)
       expect(item.name.length).toBeGreaterThan(0)
       expect(item.flavor.length).toBeGreaterThan(0)
-      for (const stat of CORE_STATS[slot]) {
-        expect(item.buffs[stat] ?? 0).toBeGreaterThan(0)
+      const core = coreStatsFor(item)
+      expect(core.length).toBeGreaterThanOrEqual(1)
+      expect(core.length).toBeLessThanOrEqual(2)
+      for (const stat of core) {
+        expect(item.buffs[stat] ?? 0, `${slot}:${stat} ${item.name}`).toBeGreaterThan(0)
       }
     }
   })
@@ -79,6 +85,25 @@ describe('equipment generation', () => {
     const low = meanShare(0.6)
     expect(high).toBeGreaterThan(mid)
     expect(mid).toBeGreaterThan(low)
+  })
+
+  it('spans ten equipment tiers', () => {
+    expect(EQUIPMENT_TIERS.map((entry) => entry.tier)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+    ])
+    for (let level = 1; level <= 20; level += 1) {
+      expect(equipmentTierForLevel(level)).toBeGreaterThanOrEqual(1)
+      expect(equipmentTierForLevel(level)).toBeLessThanOrEqual(10)
+    }
+    expect(equipmentTierForLevel(20)).toBe(10)
+  })
+
+  it('applies chosen tier and rarity', () => {
+    const item = createEquipment('weapon', 10, seeded(30), undefined, 'legendary', 10)
+    expect(item.tier).toBe(10)
+    expect(item.rarity).toBe('legendary')
+    expect(item.specializationId.length).toBeGreaterThan(0)
+    expect(item.buffs.attack ?? 0).toBeGreaterThan(0)
   })
 
   it('makes each extra worn piece rarer', () => {

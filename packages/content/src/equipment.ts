@@ -19,12 +19,38 @@ export interface Equipment {
   slot: EquipmentSlot
   name: string
   rarity: EquipmentRarity
+  tier: number
+  specializationId: string
   flavor: string
   buffs: Partial<StatBlock>
 }
 
-/** Fraction of an item's budget reserved for its signature stats. */
-export const EQUIPMENT_CORE_WEIGHT = 0.6
+/** Ten gear bands. Tier controls budget scaling, names, and flavor. */
+export interface EquipmentTier {
+  tier: number
+  name: string
+  multiplier: number
+  prefixes: string[]
+  flavor: string[]
+}
+
+export const EQUIPMENT_TIERS: EquipmentTier[] = [
+  { tier: 1, name: 'Rusted', multiplier: 1, prefixes: ['Rusted', 'Scavenged', 'Cracked'], flavor: ['Worn by hands that no longer remember why.'] },
+  { tier: 2, name: 'Bonebound', multiplier: 1.1, prefixes: ['Bone', 'Chitin', 'Scrimshaw'], flavor: ['Bone and sinew hold it together.'] },
+  { tier: 3, name: 'Wild', multiplier: 1.22, prefixes: ['Scaled', 'Horned', 'Feral'], flavor: ['It still smells of wild places.'] },
+  { tier: 4, name: 'Iron', multiplier: 1.38, prefixes: ['Iron', 'Tempered', 'Bandit'], flavor: ['Honest iron, dinted and dependable.'] },
+  { tier: 5, name: 'Silvered', multiplier: 1.58, prefixes: ['Silver', 'Runed', 'Warden'], flavor: ['Silver thread runs through the make.'] },
+  { tier: 6, name: 'Saurian', multiplier: 1.82, prefixes: ['Saurian', 'Raptor', 'Fossil'], flavor: ['Raptor-scales are riveted over the core.'] },
+  { tier: 7, name: 'Draconic', multiplier: 2.1, prefixes: ['Draconic', 'Wyrm', 'Ember'], flavor: ['Heat shimmers above the draconic plates.'] },
+  { tier: 8, name: 'Spectral', multiplier: 2.42, prefixes: ['Spectral', 'Wraith', 'Soulbound'], flavor: ['It whispers when no one speaks.'] },
+  { tier: 9, name: 'Clockwork', multiplier: 2.78, prefixes: ['Clockwork', 'Piston', 'Arc'], flavor: ['Small gears tick beneath the casing.'] },
+  { tier: 10, name: 'Mythic', multiplier: 3.2, prefixes: ['Mythic', 'Godforged', 'Eternal'], flavor: ['A godly aura radiates from it.'] },
+]
+
+export function equipmentTierForLevel(level: number): number {
+  return Math.min(10, Math.max(1, Math.ceil(Math.max(1, level) / 2)))
+}
+
 export const EQUIPMENT_BASE_BUDGET = 4
 export const EQUIPMENT_BUDGET_PER_LEVEL = 1.5
 
@@ -42,51 +68,64 @@ const RARITY_PROFILES: Record<EquipmentRarity, RarityProfile> = {
   legendary: { min: 1.5, max: 1.7, weight: 2 },
 }
 
-interface SlotProfile {
+/** A gear archetype: which one or two stats it specializes in. */
+export interface EquipmentSpecialization {
+  id: string
+  name: string
   core: Partial<Record<Stat, number>>
+  /** Share of the item's budget spent on `core`; the rest goes to off-stats. */
+  coreWeight: number
+}
+
+export const EQUIPMENT_SPECIALIZATIONS: Record<
+  EquipmentSlot,
+  EquipmentSpecialization[]
+> = {
+  weapon: [
+    { id: 'brutal', name: 'Brutal', core: { attack: 1 }, coreWeight: 0.8 },
+    { id: 'duelist', name: 'Duelist', core: { speed: 0.55, attack: 0.45 }, coreWeight: 0.85 },
+    { id: 'skirmisher', name: 'Skirmisher', core: { speed: 0.6, reflex: 0.4 }, coreWeight: 0.75 },
+    { id: 'polearm', name: 'Polearm', core: { attack: 0.7, defense: 0.3 }, coreWeight: 0.75 },
+  ],
+  armor: [
+    { id: 'bulwark', name: 'Bulwark', core: { maxHp: 0.6, defense: 0.4 }, coreWeight: 0.8 },
+    { id: 'nimble', name: 'Nimble', core: { maxHp: 0.5, speed: 0.5 }, coreWeight: 0.75 },
+    { id: 'warded', name: 'Warded', core: { maxHp: 0.4, defense: 0.2, perception: 0.2, reflex: 0.2 }, coreWeight: 0.8 },
+    { id: 'spiked', name: 'Spiked', core: { maxHp: 0.5, attack: 0.3, defense: 0.2 }, coreWeight: 0.75 },
+  ],
+  helmet: [
+    { id: 'seer', name: 'Seer', core: { perception: 0.6, reflex: 0.4 }, coreWeight: 0.8 },
+    { id: 'warhelm', name: 'Warhelm', core: { maxHp: 0.6, defense: 0.4 }, coreWeight: 0.75 },
+    { id: 'hunter', name: 'Hunter', core: { perception: 0.5, speed: 0.5 }, coreWeight: 0.8 },
+    { id: 'runehood', name: 'Runehood', core: { reflex: 1 }, coreWeight: 0.78 },
+  ],
+  boots: [
+    { id: 'sprinter', name: 'Sprinter', core: { speed: 1 }, coreWeight: 0.8 },
+    { id: 'dancer', name: 'Dancer', core: { speed: 0.5, reflex: 0.5 }, coreWeight: 0.8 },
+    { id: 'stalker', name: 'Stalker', core: { speed: 0.4, perception: 0.6 }, coreWeight: 0.75 },
+    { id: 'ironclad', name: 'Ironclad', core: { speed: 0.5, defense: 0.5 }, coreWeight: 0.75 },
+  ],
+}
+
+interface SlotOffProfile {
   off: Partial<Record<Stat, number>>
 }
 
-const SLOT_PROFILES: Record<EquipmentSlot, SlotProfile> = {
-  weapon: {
-    core: { attack: 1 },
-    off: { speed: 0.5, reflex: 0.5 },
-  },
-  armor: {
-    core: { maxHp: 0.7, defense: 0.3 },
-    off: { perception: 0.5, reflex: 0.5 },
-  },
-  helmet: {
-    core: { perception: 0.6, reflex: 0.4 },
-    off: { maxHp: 0.7, defense: 0.3 },
-  },
-  boots: {
-    core: { speed: 1 },
-    off: { reflex: 0.6, defense: 0.4 },
-  },
+const SLOT_OFF_PROFILES: Record<EquipmentSlot, SlotOffProfile> = {
+  weapon: { off: { speed: 0.5, reflex: 0.5 } },
+  armor: { off: { perception: 0.5, reflex: 0.5 } },
+  helmet: { off: { maxHp: 0.7, defense: 0.3 } },
+  boots: { off: { reflex: 0.6, defense: 0.4 } },
 }
-
-const PREFIXES = [
-  'Rusted',
-  'Bone',
-  'Scaled',
-  'Horned',
-  'Padded',
-  'Jagged',
-  'Heavy',
-  'Swift',
-  'Grim',
-  'Savage',
-]
 
 const NOUNS: Record<EquipmentSlot, string[]> = {
-  weapon: ['Blade', 'Cleaver', 'Spear', 'Fang', 'Club', 'Axe'],
-  armor: ['Vest', 'Mail', 'Cuirass', 'Hide', 'Plate'],
-  helmet: ['Cap', 'Helm', 'Casque', 'Hood', 'Crown'],
-  boots: ['Boots', 'Greaves', 'Treads', 'Striders'],
+  weapon: ['Blade', 'Cleaver', 'Spear', 'Fang', 'Club', 'Axe', 'Saber'],
+  armor: ['Vest', 'Mail', 'Cuirass', 'Hide', 'Plate', 'Carapace'],
+  helmet: ['Cap', 'Helm', 'Casque', 'Hood', 'Crown', 'Visor'],
+  boots: ['Boots', 'Greaves', 'Treads', 'Striders', 'Talons'],
 }
 
-const FLAVOR: Record<EquipmentSlot, string[]> = {
+const BASE_FLAVOR: Record<EquipmentSlot, string[]> = {
   weapon: [
     'The edge is pitted and dark with old blood.',
     'Its grip is wrapped in cracked, sweat-stained leather.',
@@ -149,7 +188,6 @@ export function equipmentBudget(level: number): number {
 /** Chance weights for 1, 2, 3, and 4 worn pieces. */
 const EQUIPMENT_PIECE_WEIGHTS = [60, 25, 10, 5]
 
-/** Rolls 1-4 worn pieces; each extra piece is rarer than the last. */
 export function rollEquipmentCount(random: () => number = Math.random): number {
   const roll = random() * 100
   let cumulative = 0
@@ -200,28 +238,29 @@ function normalize(weights: Partial<Record<Stat, number>>): Map<Stat, number> {
   return map
 }
 
-function splitShares(profile: SlotProfile, coreWeight: number): Map<Stat, number> {
+function splitShares(
+  core: Partial<Record<Stat, number>>,
+  off: Partial<Record<Stat, number>>,
+  coreWeight: number,
+): Map<Stat, number> {
   const shares = new Map<Stat, number>()
-  const core = normalize(profile.core)
-  const off = normalize(profile.off)
-
-  for (const [stat, weight] of core) {
+  for (const [stat, weight] of normalize(core)) {
     shares.set(stat, (shares.get(stat) ?? 0) + weight * coreWeight)
   }
-  for (const [stat, weight] of off) {
+  for (const [stat, weight] of normalize(off)) {
     shares.set(stat, (shares.get(stat) ?? 0) + weight * (1 - coreWeight))
   }
   return shares
 }
 
 function rollBuffs(
-  profile: SlotProfile,
-  level: number,
+  spec: EquipmentSpecialization,
+  slot: EquipmentSlot,
+  budget: number,
   coreWeight: number,
-  budgetMultiplier: number,
   random: () => number,
 ): Partial<StatBlock> {
-  const shares = splitShares(profile, coreWeight)
+  const shares = splitShares(spec.core, SLOT_OFF_PROFILES[slot].off, coreWeight)
   const jittered = new Map<Stat, number>()
   let total = 0
 
@@ -235,12 +274,11 @@ function rollBuffs(
     return {}
   }
 
-  const budget = equipmentBudget(level) * budgetMultiplier
   const buffs: Partial<StatBlock> = {}
   for (const [stat, jitter] of jittered) {
     const points = (budget * jitter) / total
     const value = stat === Stat.MaxHp ? Math.round(points * HP_PER_POINT) : Math.round(points)
-    const isCore = (profile.core[stat] ?? 0) > 0
+    const isCore = (spec.core[stat] ?? 0) > 0
     if (!isCore && value <= 0) {
       continue
     }
@@ -251,7 +289,7 @@ function rollBuffs(
 }
 
 function flavorFor(slot: EquipmentSlot, name: string): string {
-  const options = FLAVOR[slot]
+  const options = BASE_FLAVOR[slot]
   let hash = 0
   for (let index = 0; index < name.length; index += 1) {
     hash = (hash * 31 + name.charCodeAt(index)) >>> 0
@@ -273,31 +311,33 @@ function rarityFlavorFor(rarity: EquipmentRarity, name: string): string {
 }
 
 /**
- * Rolls one piece of gear. `coreWeight` is the share of the stat budget that
- * goes to the slot's signature stats (weapon attack, armor health/defense,
- * helmet perception/reflex, boots speed); the rest is spread over secondary
- * stats.
+ * Rolls one piece of gear. The specialization controls which one or two stats
+ * it focuses on; `coreWeight` can override the specialization's focus for
+ * experiments. `tier` controls its budget band, name prefix, and flavor.
  */
 export function createEquipment(
   slot: EquipmentSlot,
   level: number,
   random: () => number = Math.random,
-  coreWeight: number = EQUIPMENT_CORE_WEIGHT,
+  coreWeight?: number,
   rarity?: EquipmentRarity,
+  tier: number = equipmentTierForLevel(level),
 ): Equipment {
   const resolvedRarity = rarity ?? rollEquipmentRarity(random)
-  const budgetMultiplier = rollRarityMultiplier(resolvedRarity, random)
-  const name = `${pick(PREFIXES, random)} ${pick(NOUNS[slot], random)}`
-  const buffs = rollBuffs(
-    SLOT_PROFILES[slot],
-    level,
-    coreWeight,
-    budgetMultiplier,
-    random,
-  )
+  const resolvedTier = Math.min(10, Math.max(1, tier))
+  const tierProfile = EQUIPMENT_TIERS[resolvedTier - 1]!
+  const spec = pick(EQUIPMENT_SPECIALIZATIONS[slot], random)
+  const resolvedCoreWeight = coreWeight ?? spec.coreWeight
+  const budget =
+    equipmentBudget(level) *
+    tierProfile.multiplier *
+    rollRarityMultiplier(resolvedRarity, random)
+  const buffs = rollBuffs(spec, slot, budget, resolvedCoreWeight, random)
+  const name = `${pick(tierProfile.prefixes, random)} ${pick(NOUNS[slot], random)}`
   const baseFlavor = flavorFor(slot, name)
+  const tierFlavor = tierProfile.flavor.length > 0 ? pick(tierProfile.flavor, random) : ''
   const extraFlavor = rarityFlavorFor(resolvedRarity, name)
-  const flavor = extraFlavor.length > 0 ? `${baseFlavor} ${extraFlavor}` : baseFlavor
+  const flavor = [baseFlavor, tierFlavor, extraFlavor].filter((line) => line.length > 0).join(' ')
   const id = `gear-${nextEquipmentId}`
   nextEquipmentId += 1
   return {
@@ -305,6 +345,8 @@ export function createEquipment(
     slot,
     name,
     rarity: resolvedRarity,
+    tier: resolvedTier,
+    specializationId: spec.id,
     flavor,
     buffs,
   }
@@ -315,7 +357,9 @@ export function rollEquipment(
   level: number,
   random: () => number = Math.random,
   count: number = rollEquipmentCount(random),
-  coreWeight: number = EQUIPMENT_CORE_WEIGHT,
+  coreWeight?: number,
+  rarity?: EquipmentRarity,
+  tier: number = equipmentTierForLevel(level),
 ): Equipment[] {
   const slots = [...EQUIPMENT_SLOTS]
   for (let index = slots.length - 1; index > 0; index -= 1) {
@@ -326,5 +370,5 @@ export function rollEquipment(
   }
 
   const chosen = slots.slice(0, Math.max(0, Math.min(count, slots.length)))
-  return chosen.map((slot) => createEquipment(slot, level, random, coreWeight))
+  return chosen.map((slot) => createEquipment(slot, level, random, coreWeight, rarity, tier))
 }

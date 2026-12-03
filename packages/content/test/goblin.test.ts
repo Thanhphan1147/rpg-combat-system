@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { createCombat, getPrompt, step } from '@rpg/engine'
 import type { Intent } from '@rpg/engine'
 import { rollMonster, wanderer } from '../src/characters'
-import { enemyArchetypes, goblinEncounter, rollEncounter } from '../src/encounter'
+import {
+  BOSS_MIN_ENCOUNTERS,
+  bossChance,
+  enemyArchetypes,
+  goblinEncounter,
+  rollEncounter,
+} from '../src/encounter'
 
 function seeded(seed: number): () => number {
   let state = seed >>> 0
@@ -94,6 +100,35 @@ describe('goblin encounter', () => {
       const hard = rollEncounter({ random: seeded(seed), level: 8 })
       expect(hard.narration.difficultFight).toContain('difficult')
     }
+  })
+
+  it('spans ten enemy tiers with resolvable kits', () => {
+    expect(new Set(enemyArchetypes.map((archetype) => archetype.tier))).toEqual(
+      new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
+    )
+  })
+
+  it('can spawn the boss after the encounter gate with legendary gear', () => {
+    expect(bossChance(BOSS_MIN_ENCOUNTERS)).toBe(0)
+    expect(bossChance(BOSS_MIN_ENCOUNTERS + 1)).toBeGreaterThan(0)
+    expect(bossChance(BOSS_MIN_ENCOUNTERS + 100)).toBe(1)
+
+    const before = rollEncounter({ random: () => 0, encounters: BOSS_MIN_ENCOUNTERS, level: 10 })
+    expect(before.boss).toBe(false)
+
+    const boss = rollEncounter({ random: () => 0, encounters: BOSS_MIN_ENCOUNTERS + 1, level: 10 })
+    expect(boss.boss).toBe(true)
+    expect(boss.id).toBe('masterSwordsman')
+    expect(boss.combatants.find((combatant) => combatant.side === 'enemy')?.characterId).toBe(
+      'master_swordsman',
+    )
+    expect(boss.loot).toHaveLength(4)
+    expect(boss.loot.every((item) => item.rarity === 'legendary' && item.tier === 10)).toBe(
+      true,
+    )
+    expect(
+      boss.combatants.find((combatant) => combatant.side === 'enemy')?.skillIds,
+    ).toEqual(expect.arrayContaining(['masterStrike', 'flurry', 'executioner']))
   })
 
   it('scales monsters with level', () => {

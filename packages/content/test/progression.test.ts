@@ -51,6 +51,7 @@ describe('progression', () => {
     const run = createRun()
     expect(run.level).toBe(1)
     expect(run.xp).toBe(0)
+    expect(run.encounters).toBe(0)
     expect(run.essences).toEqual([])
     expect(run.slots).toEqual([null])
     expect(run.items).toEqual([])
